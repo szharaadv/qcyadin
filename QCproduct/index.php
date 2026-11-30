@@ -849,6 +849,12 @@ function renderApprovalTable($dataTable, $stage, $levels, $role, $koneksi) {
     </div>
 
     <div class="d-flex align-items-center gap-2">
+        <?php if(!empty($_SESSION['qy_multi'])): ?>
+        <a href="../portal/pilih.php?lihat=1" class="btn qc-nav-btn" title="Pindah ke aplikasi QC lain (E-Display QC)"
+           style="background:rgba(255,255,255,0.15); border-color:rgba(255,255,255,0.5);">
+            <i class="fa-solid fa-shuffle me-1"></i>Pindah Aplikasi
+        </a>
+        <?php endif; ?>
         <?php if($is_admin_up): ?>
         <a href="kelola_user.php" class="btn qc-nav-btn" style="background:rgba(255,255,255,0.15); border-color:rgba(255,255,255,0.5);">
             <i class="fa-solid fa-users-gear me-1"></i>Kelola User

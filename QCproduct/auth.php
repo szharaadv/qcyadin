@@ -103,6 +103,13 @@ function koneksi_user() {
     static $k = null;
     if ($k === null) {
         $env = baca_env();
+        // Di repo QC Yadin: pakai pengaturan bersama shared/config.php kalau .env tidak mengisinya
+        $bersama = __DIR__ . '/../shared/config.php';
+        $shared  = is_file($bersama) ? ((include $bersama)['db_user'] ?? []) : [];
+        if ($shared && !isset($env['DB_USER_HOST'])) {
+            $env += ['DB_USER_HOST' => $shared['host'] ?? 'localhost', 'DB_USER_USER' => $shared['user'] ?? 'root',
+                     'DB_USER_PASS' => $shared['pass'] ?? '', 'DB_USER_NAME' => $shared['name'] ?? 'db_qc_user'];
+        }
         $lengkap = isset($env['DB_USER_HOST'], $env['DB_USER_USER'], $env['DB_USER_PASS']);
         [$h, $u, $p] = $lengkap ? ['', '', ''] : kredensial_koneksi_php();
         $k = mysqli_connect(
@@ -199,11 +206,14 @@ function akses_saya() {
     return $cache = $row;
 }
 
-/** Hapus sesi lalu kembali ke halaman login dengan pesan. */
+/**
+ * Hapus sesi QC Product lalu kembali ke portal QC Yadin. Portal menentukan sendiri:
+ * akun nonaktif -> keluar; akses QC dicabut tapi masih punya akses lain -> pilihan aplikasi.
+ */
 function keluar_paksa($pesan) {
     $_SESSION = [];
     if (session_status() === PHP_SESSION_ACTIVE) session_destroy();
-    header('location:login.php?pesan=' . urlencode($pesan));
+    header('location:../portal/pilih.php?pesan=' . urlencode($pesan));
     exit();
 }
 

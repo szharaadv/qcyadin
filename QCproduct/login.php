@@ -1,3 +1,10 @@
+<?php
+// Login QC Product sekarang lewat satu pintu: portal QC Yadin.
+// Pesan (gagal, nonaktif, reset_ok, ...) diteruskan ke portal.
+$pesan = preg_match('/^[a-z_]{1,20}$/', (string)($_GET['pesan'] ?? '')) ? '?pesan=' . $_GET['pesan'] : '';
+header('Location: ../portal/login.php' . $pesan);
+exit;
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
