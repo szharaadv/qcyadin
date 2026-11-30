@@ -13,6 +13,10 @@ if (isset($_SESSION['id'])) {
     }
     exit;
 }
+
+// Belum login: login E-Display sekarang lewat satu pintu, portal QC Yadin
+header("Location: ../../portal/login.php" . (isset($_GET['error']) ? '?pesan=gagal' : ''));
+exit;
 ?>
 
 <!DOCTYPE html>

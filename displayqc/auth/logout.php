@@ -1,6 +1,6 @@
 <?php
+// Keluar dari E-Display lalu dari portal QC Yadin (semua modul ikut keluar)
 session_start();
 session_destroy();
-header("Location: login.php");
+header("Location: ../../portal/logout.php");
 exit;
-?>

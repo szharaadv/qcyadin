@@ -26,6 +26,9 @@ function upKoneksi(): mysqli {
     static $k = null;
     if ($k === null) {
         $c = $GLOBALS['DB_USER'] ?? [];
+        // Di repo QC Yadin: pakai pengaturan bersama shared/config.php kalau $DB_USER tidak diisi
+        $bersama = __DIR__ . '/../../shared/config.php';
+        if (!$c && is_file($bersama)) $c = (include $bersama)['db_user'] ?? [];
         $k = mysqli_connect($c['host'] ?? 'localhost', $c['user'] ?? 'root', $c['pass'] ?? '', $c['name'] ?? 'db_qc_user');
         if (!$k) die('Koneksi ke database akun (db_qc_user) gagal: ' . mysqli_connect_error());
         mysqli_set_charset($k, 'utf8mb4');

@@ -40,6 +40,11 @@ $menu = [
 if ($is_qc)      $menu[] = ['href' => 'qc/main_display.php', 'ico' => 'display', 'judul' => 'Main Display QC',   'sub' => 'Process your sampling jobs'];
 if ($is_foreman) $menu[] = ['href' => 'foreman/absensi.php', 'ico' => 'foreman', 'judul' => 'Foreman',           'sub' => 'Attendance & overtime'];
 if ($is_admin)   $menu[] = ['href' => 'admin/dashboard.php', 'ico' => 'manager', 'judul' => 'Manager Dashboard', 'sub' => 'Operation ratio & evaluation'];
+// QC Yadin: akun dengan akses ke lebih dari satu modul bisa pindah tanpa login ulang
+if (!empty($_SESSION['qy_multi'])) {
+    $ico['switch'] = '<polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/>';
+    $menu[] = ['href' => '../portal/pilih.php?lihat=1', 'ico' => 'switch', 'judul' => 'Switch App', 'sub' => 'Open another QC application'];
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">

@@ -50,6 +50,14 @@ $menu_groups = [
     ]],
 ];
 
+// QC Yadin: akun yang punya akses ke lebih dari satu modul bisa pindah tanpa login ulang
+if (!empty($_SESSION['qy_multi'])) {
+    $menu_groups[] = ['title' => 'QC Yadin', 'roles' => ['admin', 'foreman'], 'items' => [
+        ['key' => 'switch_app', 'href' => '../../portal/pilih.php?lihat=1', 'label' => 'Switch App',
+         'svg' => '<polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/>'],
+    ]];
+}
+
 $menu_groups = array_filter($menu_groups, fn($g) => in_array($sb_role, $g['roles'], true));
 $sb_label    = $sb_role === 'foreman' ? 'Foreman' : 'Manager';
 
