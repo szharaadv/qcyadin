@@ -1,0 +1,22 @@
+# ---------------------------------------------------------------
+# Keamanan & session — E-Display QC
+# ---------------------------------------------------------------
+
+# 1) Jangan sajikan file rahasia/internal lewat web:
+#    file berawalan titik (.htaccess, .user.ini), dump database (*.sql), dll.
+<FilesMatch "(^\.|\.(sql|ini|log|md|json|lock|bak)$)">
+    Require all denied
+</FilesMatch>
+
+# 2) Folder riwayat kode tidak boleh dibuka lewat browser
+RedirectMatch 404 /\.git(/|$)
+
+# 3) Nama cookie session khusus E-Display QC, supaya login tidak bentrok dengan
+#    QC Product di server/domain yang sama.
+#    Untuk server PHP-FPM/CGI, pengaturan yang sama ada di .user.ini.
+<IfModule php_module>
+    php_value session.name DISPLAYQCSESSID
+</IfModule>
+<IfModule mod_php.c>
+    php_value session.name DISPLAYQCSESSID
+</IfModule>
