@@ -1,0 +1,24 @@
+# ---------------------------------------------------------------
+# Keamanan & session — QC Product
+# ---------------------------------------------------------------
+
+# 1) Jangan sajikan file rahasia/internal lewat web:
+#    file berawalan titik (.env, .htaccess, .user.ini), dump database, dll.
+<FilesMatch "(^\.|\.(sql|ini|log|md|json|lock|bak)$)">
+    Require all denied
+</FilesMatch>
+
+# 2) Folder internal tidak boleh dibuka lewat browser
+RedirectMatch 404 /\.git(/|$)
+RedirectMatch 404 /(database|vendor)(/|$)
+RedirectMatch 404 /uploads/.*\.(php|phtml|phar)$
+
+# 3) Nama cookie session khusus QC Product, supaya login tidak bentrok dengan
+#    aplikasi lain (mis. E-Display QC) di server/domain yang sama.
+#    Untuk server PHP-FPM/CGI, pengaturan yang sama ada di .user.ini.
+<IfModule php_module>
+    php_value session.name QCPRODUCTSESSID
+</IfModule>
+<IfModule mod_php.c>
+    php_value session.name QCPRODUCTSESSID
+</IfModule>
