@@ -1,0 +1,12 @@
+# ---------------------------------------------------------------
+# QC Yadin — keamanan untuk seluruh repo (berlaku juga di kedua modul)
+# ---------------------------------------------------------------
+
+# File rahasia/internal tidak disajikan lewat web
+<FilesMatch "(^\.|\.(sql|ini|log|md|json|lock|bak)$)">
+    Require all denied
+</FilesMatch>
+
+# Folder internal: riwayat Git, kode bersama, skrip database
+RedirectMatch 404 /\.git(/|$)
+RedirectMatch 404 /(shared|database)(/|$)
