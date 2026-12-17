@@ -56,6 +56,11 @@ if ($edit_id > 0) {
         die("Data ini bukan data yang di-reject, tidak bisa di-rework.");
     }
 
+    // Data untuk sistem produksi: pastikan reject ini sudah ada di antrian, dengan nilai SEBELUM
+    // diperbaiki (setelah ini nilai lama ditimpa). Gagal di sini tidak menghentikan rework.
+    include_once __DIR__ . "/kirim_produksi.php";
+    try { kp_antrikan_reject($koneksi, (int)$isRejected["id"]); } catch (Throwable $e) { error_log("Kirim produksi (reject sebelum rework): " . $e->getMessage()); }
+
     $pack_id = $edit_id;
     $reworked_by = mysqli_real_escape_string($koneksi, $_SESSION['nama_lengkap'] ?? '');
 
@@ -106,6 +111,10 @@ if ($edit_id > 0) {
         mysqli_query($koneksi, "INSERT INTO packing_checklist (pack_id, item_name, parameter, result, foto_path, repair_note)
                                 VALUES ($pack_id, '$item_esc', '$param_esc', '$result', '$foto_esc', '$rnote_esc')");
     }
+
+    // Kirim data rework ke sistem produksi (alasan reject + hasil perbaikan). HARUS sebelum
+    // approval dihapus, karena alasan reject ikut terhapus.
+    kp_antrikan_dan_kirim($koneksi, "rework", (int)$isRejected["id"]);
 
     mysqli_query($koneksi, "DELETE FROM approvals WHERE test_run_id = $pack_id AND stage = 'Packing'");
 

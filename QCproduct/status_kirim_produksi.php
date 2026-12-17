@@ -114,7 +114,7 @@ $BADGE = ['terkirim' => ['success', 'Terkirim'], 'menunggu' => ['warning text-da
         <?php else: ?>
             <code><?php echo e($cfg['url']); ?></code> · kunci API: <?php echo $cfg['key'] !== '' ? '<span class="text-success">terisi</span>' : '<span class="text-danger">kosong</span>'; ?>
         <?php endif; ?>
-        <span class="text-muted ms-2">· Jenis yang dikirim saat ini: <strong>reject</strong> (saat Foreman/Supervisor menekan Reject).</span>
+        <span class="text-muted ms-2">· Yang dikirim: <strong>test_run</strong> (Foreman approve Test Running), <strong>reject</strong> (Reject ditekan), <strong>rework</strong> (operator simpan perbaikan). Data satu engine dikirim berurutan.</span>
     </div></div>
 
     <div class="row g-3 mb-3">

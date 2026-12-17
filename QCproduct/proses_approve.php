@@ -73,6 +73,13 @@ if ($action === 'approve') {
             VALUES ($test_run_id, '$stage_esc', '$role_esc', '$approved_by_esc', 'approved', NOW())";
 
     if (mysqli_query($koneksi, $sql)) {
+        // Test Running di-approve Foreman -> kirim semua data test run ke sistem produksi
+        // (antrian + kirim ulang otomatis; gagal kirim TIDAK membatalkan approve).
+        if ($stage === 'Test_Running' && $role_approve === 'Foreman') {
+            include_once __DIR__ . '/kirim_produksi.php';
+            kp_antrikan_dan_kirim($koneksi, 'test_run', (int)mysqli_insert_id($koneksi));
+        }
+
         // Kirim notifikasi email
         $email_debug = ['enabled' => EMAIL_ENABLED, 'stage' => $stage, 'role' => $role_approve];
         if (EMAIL_ENABLED) {
@@ -95,19 +102,11 @@ if ($action === 'approve') {
             VALUES ($test_run_id, '$stage_esc', '$role_esc', '$approved_by_esc', 'rejected', '$reason_esc', NOW())";
 
     if (mysqli_query($koneksi, $sql)) {
-        $approval_id = (int)mysqli_insert_id($koneksi);
-
         // Kirim data reject ke sistem produksi: masuk antrian dulu, lalu dicoba kirim langsung.
         // Kalau produksi sedang tidak bisa dihubungi, data tetap di antrian dan dikirim ulang
         // otomatis. Gagal kirim TIDAK membatalkan reject.
-        try {
-            include_once __DIR__ . '/kirim_produksi.php';
-            if (kp_antrikan_reject($koneksi, $approval_id)) {
-                kp_kirim_antrian($koneksi, 5, KP_TIMEOUT_LANGSUNG);
-            }
-        } catch (Throwable $e) {
-            error_log("Kirim produksi (reject #$approval_id): " . $e->getMessage());
-        }
+        include_once __DIR__ . '/kirim_produksi.php';
+        kp_antrikan_dan_kirim($koneksi, 'reject', (int)mysqli_insert_id($koneksi));
 
         // Kirim notifikasi email ke operator
         if (EMAIL_ENABLED) {

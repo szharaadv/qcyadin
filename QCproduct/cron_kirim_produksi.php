@@ -1,5 +1,5 @@
 <?php
-// Kirim ulang antrian data ke sistem produksi (dijalankan terjadwal, mis. tiap 5 menit).
+// Kirim ulang antrian data (test_run, reject, rework) ke sistem produksi (dijalankan terjadwal, mis. tiap 5 menit).
 //   Linux (crontab):  */5 * * * *  php /var/www/html/qcyadin/QCproduct/cron_kirim_produksi.php
 //   Windows:          Task Scheduler -> php.exe C:\...\QCproduct\cron_kirim_produksi.php
 // Hanya bisa dijalankan dari command line (diblokir dari browser).

@@ -149,6 +149,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             die("Data ini bukan data yang di-reject, tidak bisa di-rework.");
         }
 
+        // Data untuk sistem produksi: pastikan reject ini sudah ada di antrian, dengan nilai SEBELUM
+        // diperbaiki (setelah ini nilai lama ditimpa). Gagal di sini tidak menghentikan rework.
+        include_once __DIR__ . "/kirim_produksi.php";
+        try { kp_antrikan_reject($koneksi, (int)$isRejected["id"]); } catch (Throwable $e) { error_log("Kirim produksi (reject sebelum rework): " . $e->getMessage()); }
+
         $id_test_run = $edit_id;
         $reworked_by = mysqli_real_escape_string($koneksi, $_SESSION['nama_lengkap']);
 
@@ -203,6 +208,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     VALUES ('$id_test_run', '$engine_no', '$type', '$item', '$val', '$rnote')");
             }
         }
+
+        // Kirim data rework ke sistem produksi (alasan reject + hasil perbaikan). HARUS sebelum
+        // approval dihapus, karena alasan reject ikut terhapus.
+        kp_antrikan_dan_kirim($koneksi, "rework", (int)$isRejected["id"]);
 
         // Reset approval: hapus status Rejected yang lama, biar balik ke Pending
         mysqli_query($koneksi, "DELETE FROM approvals WHERE test_run_id = $id_test_run AND stage = 'Test_Running'");
