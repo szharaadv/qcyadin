@@ -95,6 +95,20 @@ if ($action === 'approve') {
             VALUES ($test_run_id, '$stage_esc', '$role_esc', '$approved_by_esc', 'rejected', '$reason_esc', NOW())";
 
     if (mysqli_query($koneksi, $sql)) {
+        $approval_id = (int)mysqli_insert_id($koneksi);
+
+        // Kirim data reject ke sistem produksi: masuk antrian dulu, lalu dicoba kirim langsung.
+        // Kalau produksi sedang tidak bisa dihubungi, data tetap di antrian dan dikirim ulang
+        // otomatis. Gagal kirim TIDAK membatalkan reject.
+        try {
+            include_once __DIR__ . '/kirim_produksi.php';
+            if (kp_antrikan_reject($koneksi, $approval_id)) {
+                kp_kirim_antrian($koneksi, 5, KP_TIMEOUT_LANGSUNG);
+            }
+        } catch (Throwable $e) {
+            error_log("Kirim produksi (reject #$approval_id): " . $e->getMessage());
+        }
+
         // Kirim notifikasi email ke operator
         if (EMAIL_ENABLED) {
             try {

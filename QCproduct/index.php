@@ -859,6 +859,9 @@ function renderApprovalTable($dataTable, $stage, $levels, $role, $koneksi) {
         <a href="kelola_user.php" class="btn qc-nav-btn" style="background:rgba(255,255,255,0.15); border-color:rgba(255,255,255,0.5);">
             <i class="fa-solid fa-users-gear me-1"></i>Kelola User
         </a>
+        <a href="status_kirim_produksi.php" class="btn qc-nav-btn" title="Status pengiriman data ke sistem produksi" style="background:rgba(255,255,255,0.15); border-color:rgba(255,255,255,0.5);">
+            <i class="fa-solid fa-paper-plane me-1"></i>Kirim Produksi
+        </a>
         <?php endif; ?>
         <div class="user-pill">
             <i class="fa-solid fa-user-gear text-white opacity-75" style="font-size:13px;"></i>
